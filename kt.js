@@ -1,10 +1,19 @@
-/* kt.js – משותף לשתי הסדרות: hidonim-acharonim/ (71) ו-hidonim-gdolei-hadorot/ (116; שם נטען מ-../hidonim-acharonim/kt.js).
+/* kt.js – משותף לכל סדרות רמה ג׳: hidonim-acharonim/ (71), וגם hidonim-gdolei-hadorot, hidonim-tannaim, hidonim-amoraim, hidonim-rishonim,
+   hidonei-tefila ו-hidonim-rama-gimel, ששם הוא נטען מ-../hidonim-acharonim/kt.js. סדרה חדשה = שורה ב-SERIES ושורה ב-GROUPS של kt-game.js.
    מחבר את החידונים לשכבה המשותפת parasha-games/kt-game.js (25.12.2026, בקשת המשתמש: "צלילים, ציונים, מחמאות
    וכל הדברים הטובים שיש בסיפורי התנאים"): רישום, נקודות, רצף עם פעמון עולה, תרועה באמצע הדרך, זיקוקים בסוף ולוח מצטיינים.
    הקובץ עוטף את feedback ו-finish של החידון ולא משנה את השאלות. בלי kt-game.js החידון עובד כמו קודם. */
 (function () {
   if (!window.KT || typeof QUIZ === "undefined" || typeof S === "undefined") return;
-  var dor = /^dor-/.test(QUIZ.id), slug = String(QUIZ.id).replace(/^(acharonim|dor)-/, ""), full = QUIZ.levels[0].points, given = {}, dirty = false, half = false;
+  // תחילת ה-id של החידון: [מזהה בלוח, הקישור לסדרה, דף אחר במקום דף הרב]
+  var SERIES = {
+    acharonim: ["ach", "לְכָל חִידוֹנֵי הָאַחֲרוֹנִים"], dor: ["dor", "לְכָל חִידוֹנֵי גְּדוֹלֵי הַדּוֹרוֹת"],
+    tannaim: ["tan", "לְכָל חִידוֹנֵי הַתַּנָּאִים"], amoraim: ["amo", "לְכָל חִידוֹנֵי הָאָמוֹרָאִים"], rishonim: ["ris", "לְכָל חִידוֹנֵי הָרִאשׁוֹנִים"],
+    tefila: ["tfl", "לְכָל חִידוֹנֵי הַתְּפִלָּה", ["https://www.kol-toda.co.il/tefila/", "🙏 עוֹד חֳמָרִים עַל הַתְּפִלָּה"]],
+    "rama-gimel": ["rgm", "לְכָל הַחִידוֹנִים בַּסִּדְרָה", ["https://www.kol-toda.co.il/search/", "🔎 עוֹד חֳמָרִים בָּאֲתָר"]]
+  };
+  var kind = (String(QUIZ.id).match(/^(acharonim|dor|tannaim|amoraim|rishonim|tefila|rama-gimel)-/) || [])[1] || "acharonim", ser = SERIES[kind];
+  var slug = String(QUIZ.id).replace(kind + "-", "").replace(/^(.+)-c$/, /^(tannaim|amoraim|rishonim)$/.test(kind) ? "$1" : "$&"), full = QUIZ.levels[0].points, given = {}, dirty = false, half = false;
   var PRAISE = {
     at: [0, 5, 15, 40],
     tiers: [
@@ -42,13 +51,18 @@
   $("fAgain").addEventListener("click", function () { given = {}; half = false; });
   $("fRetry").addEventListener("click", function () { half = true; });
   var css = document.createElement("style");
-  css.textContent = ".top,.inq .top{padding-top:50px}.kt-links{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:12px;font-size:.92em}.kt-links a{color:#1746a2;font-weight:700}";
+  css.textContent = ".top,.inq .top{padding-top:50px}.kt-links{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:12px;font-size:.92em}.kt-links a{color:#1746a2;font-weight:700}.g-say.kt-long{text-align:right;color:inherit;background:rgba(90,110,200,.09);border-radius:14px;padding:12px 14px;line-height:1.85;margin:4px 0 12px}";
   document.head.appendChild(css);
+  // רקע ארוך לפני המשחק: תיבה מיושרת לימין ובצבע רגיל, במקום שורות אפורות ממורכזות
+  new MutationObserver(function () {
+    var e = $("qBody").querySelector(".g-say");
+    if (e && e.textContent.replace(/[\u0591-\u05c7]/g, "").length > 170) e.classList.add("kt-long");
+  }).observe($("qBody"), { childList: true });
   var nav = document.createElement("div");
   nav.className = "kt-links";
-  nav.innerHTML = '<a href="index.html">🎲 ' + (dor ? "לְכָל חִידוֹנֵי גְּדוֹלֵי הַדּוֹרוֹת" : "לְכָל חִידוֹנֵי הָאַחֲרוֹנִים") + '</a>' +
-    (dor && /^k-/.test(slug) ? '<a href="https://www.kol-toda.co.il/gedolim/">📖 גְּדוֹלֵי יִשְׂרָאֵל לְפִי סֵדֶר הַדּוֹרוֹת</a>' :
-    '<a href="https://www.kol-toda.co.il/gedolim/r/' + slug + '.html">📖 ' + (dor ? "לַסִּפּוּר וְלַחֳמָרִים נוֹסָפִים" : "לַסִּפּוּר וְלַחֳמָרִים עַל הָרַב") + '</a>');
+  var page = ser[2] || (window.KT_RABBIS || window.KT_NOPAGE ? ["https://www.kol-toda.co.il/gedolim/", "📖 גְּדוֹלֵי יִשְׂרָאֵל לְפִי סֵדֶר הַדּוֹרוֹת"] :
+    ["https://www.kol-toda.co.il/gedolim/r/" + slug + ".html", kind === "acharonim" ? "📖 לַסִּפּוּר וְלַחֳמָרִים עַל הָרַב" : "📖 לַסִּפּוּר וְלַחֳמָרִים נוֹסָפִים"]);
+  nav.innerHTML = '<a href="index.html">🎲 ' + ser[1] + '</a><a href="' + page[0] + '">' + page[1] + '</a>';
   if (window.KT_RABBIS) {   // חידון משותף: קישורים לדפי הרבנים, כדי שאפשר יהיה לקרוא עליהם לפני שמשחקים
     var rb = document.createElement("div");
     rb.className = "kt-links";
@@ -57,7 +71,7 @@
     $("sStart").querySelector(".box").appendChild(rb);
   }
   $("sStart").querySelector(".box").appendChild(nav);
-  KT.init({ id: (dor ? "dor-" : "ach-") + slug, title: dor ? QUIZ.title : QUIZ.title.replace(/^.*?:\s*/, ""), praise: PRAISE, again: function () { $("fAgain").click(); } });
+  KT.init({ id: ser[0] + "-" + slug, title: kind === "acharonim" ? QUIZ.title.replace(/^.*?:\s*/, "") : QUIZ.title, praise: PRAISE, again: function () { $("fAgain").click(); } });
   $("ktMute").addEventListener("click", muteLabel);
   $("muteBtn").addEventListener("click", function () { $("ktMute").textContent = store("hq-mute") === "1" ? "🔇" : "🔊"; });
 })();
