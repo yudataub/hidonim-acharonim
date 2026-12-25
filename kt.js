@@ -1,9 +1,10 @@
-/* kt.js – מחבר את 71 חידוני האחרונים לשכבה המשותפת parasha-games/kt-game.js (25.12.2026, בקשת המשתמש: "צלילים, ציונים, מחמאות
+/* kt.js – משותף לשתי הסדרות: hidonim-acharonim/ (71) ו-hidonim-gdolei-hadorot/ (116; שם נטען מ-../hidonim-acharonim/kt.js).
+   מחבר את החידונים לשכבה המשותפת parasha-games/kt-game.js (25.12.2026, בקשת המשתמש: "צלילים, ציונים, מחמאות
    וכל הדברים הטובים שיש בסיפורי התנאים"): רישום, נקודות, רצף עם פעמון עולה, תרועה באמצע הדרך, זיקוקים בסוף ולוח מצטיינים.
    הקובץ עוטף את feedback ו-finish של החידון ולא משנה את השאלות. בלי kt-game.js החידון עובד כמו קודם. */
 (function () {
   if (!window.KT || typeof QUIZ === "undefined" || typeof S === "undefined") return;
-  var slug = String(QUIZ.id).replace(/^acharonim-/, ""), full = QUIZ.levels[0].points, given = {}, dirty = false, half = false;
+  var dor = /^dor-/.test(QUIZ.id), slug = String(QUIZ.id).replace(/^(acharonim|dor)-/, ""), full = QUIZ.levels[0].points, given = {}, dirty = false, half = false;
   var PRAISE = {
     at: [0, 5, 15, 40],
     tiers: [
@@ -45,9 +46,18 @@
   document.head.appendChild(css);
   var nav = document.createElement("div");
   nav.className = "kt-links";
-  nav.innerHTML = '<a href="index.html">🎲 לְכָל חִידוֹנֵי הָאַחֲרוֹנִים</a><a href="https://www.kol-toda.co.il/gedolim/r/' + slug + '.html">📖 לַסִּפּוּר וְלַחֳמָרִים עַל הָרַב</a>';
+  nav.innerHTML = '<a href="index.html">🎲 ' + (dor ? "לְכָל חִידוֹנֵי גְּדוֹלֵי הַדּוֹרוֹת" : "לְכָל חִידוֹנֵי הָאַחֲרוֹנִים") + '</a>' +
+    (dor && /^k-/.test(slug) ? '<a href="https://www.kol-toda.co.il/gedolim/">📖 גְּדוֹלֵי יִשְׂרָאֵל לְפִי סֵדֶר הַדּוֹרוֹת</a>' :
+    '<a href="https://www.kol-toda.co.il/gedolim/r/' + slug + '.html">📖 ' + (dor ? "לַסִּפּוּר וְלַחֳמָרִים נוֹסָפִים" : "לַסִּפּוּר וְלַחֳמָרִים עַל הָרַב") + '</a>');
+  if (window.KT_RABBIS) {   // חידון משותף: קישורים לדפי הרבנים, כדי שאפשר יהיה לקרוא עליהם לפני שמשחקים
+    var rb = document.createElement("div");
+    rb.className = "kt-links";
+    rb.innerHTML = '<span style="flex-basis:100%">💡 כְּדַאי לִקְרֹא קֹדֶם עַל הַגְּדוֹלִים שֶׁבַּחִידוֹן:</span>' + window.KT_RABBIS.map(function (r) {
+      return '<a href="https://www.kol-toda.co.il/gedolim/r/' + r[0] + '.html">' + r[1].replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</a>"; }).join("");
+    $("sStart").querySelector(".box").appendChild(rb);
+  }
   $("sStart").querySelector(".box").appendChild(nav);
-  KT.init({ id: "ach-" + slug, title: QUIZ.title.replace(/^.*?:\s*/, ""), praise: PRAISE, again: function () { $("fAgain").click(); } });
+  KT.init({ id: (dor ? "dor-" : "ach-") + slug, title: dor ? QUIZ.title : QUIZ.title.replace(/^.*?:\s*/, ""), praise: PRAISE, again: function () { $("fAgain").click(); } });
   $("ktMute").addEventListener("click", muteLabel);
   $("muteBtn").addEventListener("click", function () { $("ktMute").textContent = store("hq-mute") === "1" ? "🔇" : "🔊"; });
 })();
