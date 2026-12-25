@@ -1,0 +1,53 @@
+/* kt.js – מחבר את 71 חידוני האחרונים לשכבה המשותפת parasha-games/kt-game.js (25.12.2026, בקשת המשתמש: "צלילים, ציונים, מחמאות
+   וכל הדברים הטובים שיש בסיפורי התנאים"): רישום, נקודות, רצף עם פעמון עולה, תרועה באמצע הדרך, זיקוקים בסוף ולוח מצטיינים.
+   הקובץ עוטף את feedback ו-finish של החידון ולא משנה את השאלות. בלי kt-game.js החידון עובד כמו קודם. */
+(function () {
+  if (!window.KT || typeof QUIZ === "undefined" || typeof S === "undefined") return;
+  var slug = String(QUIZ.id).replace(/^acharonim-/, ""), full = QUIZ.levels[0].points, given = {}, dirty = false, half = false;
+  var PRAISE = {
+    at: [0, 5, 15, 40],
+    tiers: [
+      ["נָכוֹן מְאוֹד, {n}! ⭐", "הַתְחָלָה מְצֻיֶּנֶת, {n}! 🎯", "יָפֶה חֲשַׁבְתֶּם, {n}! 💡", "כָּל הַכָּבוֹד, {n}! 💪"],
+      ["אֵיזוֹ חֲשִׁיבָה יָפָה, {n}! 🧠", "יָשָׁר לַמַּטָּרָה, {n}! 🎯", "קְרָאתֶם הֵיטֵב וְהֵבַנְתֶּם, {n}! 🔍", "רוֹאִים שֶׁהִשְׁקַעְתֶּם מַחֲשָׁבָה, {n}! 🌟"],
+      ["זוֹ תְּשׁוּבָה שֶׁל תַּלְמִידֵי חֲכָמִים, {n}! 📚", "יֵשׁ לָכֶם רֹאשׁ לְתוֹרָה, {n}! ✨", "הֶעֱמַקְתֶּם וּמְצָאתֶם, {n}! 💎", "אֵיזֶה דִּיּוּק, {n}! 🏅"],
+      ["הַגְּדוֹלִים הָיוּ שְׂמֵחִים לִשְׁמֹעַ תְּשׁוּבָה כָּזֹאת, {n}! 👑", "לִמּוּד כָּזֶה מֵאִיר אֶת הָעוֹלָם, {n}! 🕯️", "אַשְׁרֵיכֶם, {n}! הַתּוֹרָה מְתוּקָה אֶצְלְכֶם 🍯", "וָאוּ, {n}! אֵיזוֹ הַתְמָדָה 🔥"]
+    ],
+    love: ["הַשֵּׁם שָׂמֵחַ כְּשֶׁלּוֹמְדִים אֶת הַתּוֹרָה שֶׁלּוֹ בְּאַהֲבָה 💖", "כָּל דְּבַר תּוֹרָה שֶׁלְּמַדְתֶּם נִשְׁאָר אִתְּכֶם לְתָמִיד 💎",
+      "הַתּוֹרָה הִיא מַתָּנָה מֵהַשֵּׁם, וְאַתֶּם פּוֹתְחִים אוֹתָהּ 🎁", "״מָה אָהַבְתִּי תוֹרָתֶךָ״ – גַּם אַתֶּם אוֹהֲבִים אוֹתָהּ! 📖",
+      "הַשֵּׁם אוֹהֵב אֶת הַלֵּב שֶׁלָּכֶם שֶׁרוֹצֶה לָדַעַת 💗", "מִי שֶׁלּוֹמֵד מִן הַגְּדוֹלִים – גָּדֵל בְּעַצְמוֹ 🌱", "עוֹד צַעַד קָטָן בְּאַהֲבַת הַשֵּׁם 🛤️"]
+  };
+  function quietly(fn, args) {   // הצליל של השכבה מנגן במקום הצליל של החידון, ולא יחד איתו
+    var t = tone; tone = function () {};
+    try { return fn.apply(null, args); } finally { tone = t; }
+  }
+  var fb0 = feedback, fin0 = finish;
+  feedback = function (ok, q, pts) {
+    var i = S.q;
+    quietly(fb0, [ok, q, pts]); dirty = true;
+    var now = (S.done[i] || {}).pts || 0, add = Math.max(0, now - (given[i] || 0));
+    if (ok) KT.ok(1, null, add); else KT.bad();
+    given[i] = Math.max(given[i] || 0, now);
+    var n = Object.keys(S.done).length;
+    if (!half && n === Math.ceil(S.list.length / 2)) { half = true; setTimeout(function () { KT.stage("חֲצִי הַדֶּרֶךְ כְּבָר מֵאֲחוֹרֵיכֶם!"); }, 2600); }
+  };
+  finish = function () {
+    quietly(fin0, []);
+    if (!dirty) return;
+    dirty = false;
+    var miss = total() - KT.points();   // חידון שהמשיכו אחרי הפסקה: גם מה שנפתר בפעם הקודמת נספר
+    if (miss > 0) KT.pts(miss);
+    KT.end(2500);
+  };
+  $("fAgain").addEventListener("click", function () { given = {}; half = false; });
+  $("fRetry").addEventListener("click", function () { half = true; });
+  var css = document.createElement("style");
+  css.textContent = ".top,.inq .top{padding-top:50px}.kt-links{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:12px;font-size:.92em}.kt-links a{color:#1746a2;font-weight:700}";
+  document.head.appendChild(css);
+  var nav = document.createElement("div");
+  nav.className = "kt-links";
+  nav.innerHTML = '<a href="index.html">🎲 לְכָל חִידוֹנֵי הָאַחֲרוֹנִים</a><a href="https://www.kol-toda.co.il/gedolim/r/' + slug + '.html">📖 לַסִּפּוּר וְלַחֳמָרִים עַל הָרַב</a>';
+  $("sStart").querySelector(".box").appendChild(nav);
+  KT.init({ id: "ach-" + slug, title: QUIZ.title.replace(/^.*?:\s*/, ""), praise: PRAISE, again: function () { $("fAgain").click(); } });
+  $("ktMute").addEventListener("click", muteLabel);
+  $("muteBtn").addEventListener("click", function () { $("ktMute").textContent = store("hq-mute") === "1" ? "🔇" : "🔊"; });
+})();

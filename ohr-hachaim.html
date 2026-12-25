@@ -1686,5 +1686,7 @@ $("fAgain").onclick = function () { S.done = {}; S.best = {}; save(); home(); };
 $("fRetry").onclick = function () { S.best = {}; Object.keys(S.done).forEach(function (k) { if (S.done[k].pts < QUIZ.levels[0].points) { S.best[k] = S.done[k].pts; delete S.done[k]; } }); save(); S.q = S.list.length - 1; nextQuestion(); };
 home();
 </script>
+<script src="../parasha-games/kt-game.js"></script>
+<script src="kt.js"></script>
 </body>
 </html>
