@@ -1,5 +1,5 @@
 /* kt.js – משותף לכל סדרות רמה ג׳: hidonim-acharonim/ (71), וגם hidonim-gdolei-hadorot, hidonim-tannaim, hidonim-amoraim, hidonim-rishonim,
-   hidonei-tefila ו-hidonim-rama-gimel, ששם הוא נטען מ-../hidonim-acharonim/kt.js. סדרה חדשה = שורה ב-SERIES ושורה ב-GROUPS של kt-game.js.
+   hidonei-tefila, hidonim-rama-gimel ו-hidonei-parasha, ששם הוא נטען מ-../hidonim-acharonim/kt.js. סדרה חדשה = שורה ב-SERIES ושורה ב-GROUPS של kt-game.js.
    מחבר את החידונים לשכבה המשותפת parasha-games/kt-game.js (25.12.2026, בקשת המשתמש: "צלילים, ציונים, מחמאות
    וכל הדברים הטובים שיש בסיפורי התנאים"): רישום, נקודות, רצף עם פעמון עולה, תרועה באמצע הדרך, זיקוקים בסוף ולוח מצטיינים.
    הקובץ עוטף את feedback ו-finish של החידון ולא משנה את השאלות. בלי kt-game.js החידון עובד כמו קודם. */
@@ -10,9 +10,10 @@
     acharonim: ["ach", "לְכָל חִידוֹנֵי הָאַחֲרוֹנִים"], dor: ["dor", "לְכָל חִידוֹנֵי גְּדוֹלֵי הַדּוֹרוֹת"],
     tannaim: ["tan", "לְכָל חִידוֹנֵי הַתַּנָּאִים"], amoraim: ["amo", "לְכָל חִידוֹנֵי הָאָמוֹרָאִים"], rishonim: ["ris", "לְכָל חִידוֹנֵי הָרִאשׁוֹנִים"],
     tefila: ["tfl", "לְכָל חִידוֹנֵי הַתְּפִלָּה", ["https://www.kol-toda.co.il/tefila/", "🙏 עוֹד חֳמָרִים עַל הַתְּפִלָּה"]],
-    "rama-gimel": ["rgm", "לְכָל הַחִידוֹנִים בַּסִּדְרָה", ["https://www.kol-toda.co.il/search/", "🔎 עוֹד חֳמָרִים בָּאֲתָר"]]
+    "rama-gimel": ["rgm", "לְכָל הַחִידוֹנִים בַּסִּדְרָה", ["https://www.kol-toda.co.il/search/", "🔎 עוֹד חֳמָרִים בָּאֲתָר"]],
+    parasha: ["prs", "לְכָל חִידוֹנֵי הַפָּרָשָׁה", ["https://www.kol-toda.co.il/t/parasha.html", "📖 עוֹד חֳמָרִים עַל פָּרָשַׁת הַשָּׁבוּעַ"]]
   };
-  var kind = (String(QUIZ.id).match(/^(acharonim|dor|tannaim|amoraim|rishonim|tefila|rama-gimel)-/) || [])[1] || "acharonim", ser = SERIES[kind];
+  var kind = (String(QUIZ.id).match(/^(acharonim|dor|tannaim|amoraim|rishonim|tefila|rama-gimel|parasha)-/) || [])[1] || "acharonim", ser = SERIES[kind];
   var slug = String(QUIZ.id).replace(kind + "-", "").replace(/^(.+)-c$/, /^(tannaim|amoraim|rishonim)$/.test(kind) ? "$1" : "$&"), full = QUIZ.levels[0].points, given = {}, dirty = false, half = false;
   var PRAISE = {
     at: [0, 5, 15, 40],
